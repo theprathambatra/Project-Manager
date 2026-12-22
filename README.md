@@ -31,6 +31,14 @@ Open [localhost:3000](http://localhost:3000). Choose **Integrations → Simulate
 
 The demo stores fictional records in this browser. Keep customer information out of it. For a static preview on its own origin, `npm run sample` produces a demo-only build on Unix. Rebuild with `npm run build` before serving the real app.
 
+## GitHub Pages
+
+[Open the public demo](https://theprathambatra.github.io/Project-Manager/). This URL serves a browser-only sample with role names. Keep private data and real leads out of it.
+
+The publishing source is the root of `main`. Edit the app in `src/`, including its Vite entry at `src/index.html`. Run `npm run pages` and commit the generated root `index.html` and `pages/` assets alongside frontend changes. Keep `.nojekyll` at the repository root. The compiled entry uses relative paths so it loads under the repository URL. Run `npm run pages -- --check` to verify the published files are current.
+
+The authenticated Node app still uses `npm run build` and serves `dist/`. Deploy that version for live capture and Google connections.
+
 ## Team profiles
 
 The demo has five profiles. Open the team icon for titles and permissions, or select a name to filter the inbox.
