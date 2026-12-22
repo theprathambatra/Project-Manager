@@ -2,14 +2,14 @@ import { build } from "vite";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// Publish only the local sample workspace. Never use private preview names.
+// Publish only the local sample workspace. Use only the five display names approved for publication.
 const result = await build({
   mode: "pages",
   base: "./",
   envDir: false,
   define: {
     "import.meta.env.VITE_SAMPLE": JSON.stringify("1"),
-    "import.meta.env.VITE_DEMO_NAMES": JSON.stringify(""),
+    "import.meta.env.VITE_DEMO_NAMES": JSON.stringify("Pratham Batra,Rishi Jain,Shivam Camma,Shaurya Punj,Sanjay"),
   },
   build: {
     write: false,

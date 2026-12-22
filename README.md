@@ -33,7 +33,7 @@ The demo stores fictional records in this browser. Keep customer information out
 
 ## GitHub Pages
 
-[Open the public demo](https://theprathambatra.github.io/Project-Manager/). This URL serves a browser-only sample with role names. Keep private data and real leads out of it.
+[Open the public demo](https://theprathambatra.github.io/Project-Manager/). This URL serves a browser-only sample with the five team display names. Keep private data and real leads out of it.
 
 The publishing source is the root of `main`. Edit the app in `src/`, including its Vite entry at `src/index.html`. Run `npm run pages` and commit the generated root `index.html` and `pages/` assets alongside frontend changes. Keep `.nojekyll` at the repository root. The compiled entry uses relative paths so it loads under the repository URL. Run `npm run pages -- --check` to verify the published files are current.
 
@@ -51,7 +51,7 @@ The demo has five profiles. Open the team icon for titles and permissions, or se
 | Development | Bug Exorcist | Admin |
 | Websites | Lord of the Links | Member |
 
-The public checkout uses department names. For a private preview, set `VITE_DEMO_NAMES` to five comma-separated display names in the order above before building. These names appear in the JavaScript delivered to viewers. Keep real names in a private deployment and keep all credentials out of client variables. Demo profiles do not grant sign-in access.
+The Pages build sets public display names in `scripts/build-pages.mjs`. Local demos default to department names. For a private preview, set `VITE_DEMO_NAMES` to five comma-separated display names in the order above before building. These names appear in the JavaScript delivered to viewers. Keep all credentials out of client variables. Demo profiles do not grant sign-in access.
 
 On upgrade, untouched sample assignments are distributed among the new team. Edited leads previously assigned to removed profiles become unassigned. Notes, follow-ups and statuses remain intact.
 
