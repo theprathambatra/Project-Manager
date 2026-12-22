@@ -1,44 +1,189 @@
 import React from "react";
-const ink = "#1c1727";
-function Face({ x = 60, y = 59, kind = 0 }) {
+import { Heart, MessagesSquare, Flag, CircleHelp, Ghost } from "lucide-react";
+const ink = "#1a1420";
+export function StatusIcon({ id }) {
+  const Icon = {
+    New: Heart,
+    Contacted: MessagesSquare,
+    "Good response": Flag,
+    Unsure: CircleHelp,
+    "No response": Ghost,
+    Rejected: Flag,
+  }[id];
   return (
-    <g
-      transform={"translate(" + x + " " + y + ")"}
-      stroke={ink}
-      fill="none"
-      strokeWidth="3.1"
-    >
-      {kind === 3 ? (
-        <path d="M-15 0q4 6 8 0M5 0q4 6 8 0" />
-      ) : kind === 4 ? (
-        <path d="M-16 -4l7 7m0-7l-7 7M6 -4l7 7m0-7l-7 7" />
+    <Icon
+      className="status-icon"
+      aria-hidden="true"
+      size={15}
+      strokeWidth={2.4}
+      fill={Icon === Flag || Icon === Heart ? "currentColor" : "none"}
+    />
+  );
+}
+function Flash({ x, y, scale = 1 }) {
+  return (
+    <path
+      transform={"translate(" + x + " " + y + ") scale(" + scale + ")"}
+      d="M0-11Q1-1 8 0Q1 1 0 11Q-1 1-8 0Q-1-1 0-11"
+      fill={ink}
+      strokeWidth="1.6"
+    />
+  );
+}
+function Shades() {
+  return (
+    <g>
+      <path fill={ink} d="M-23-5H23L20 4Q11 11 4 3L2-2H-2L-4 3Q-12 11-20 4Z" />
+      <path
+        stroke="white"
+        strokeWidth="2.3"
+        d="M-16 1l3-4m3 5 4-5M10 1l3-4m3 5 3-4"
+      />
+    </g>
+  );
+}
+function FlagSticker({ red = false }) {
+  return (
+    <g transform={red ? "rotate(13 60 59)" : "rotate(-13 60 59)"}>
+      <path d="M22 15V99" strokeWidth="8" />
+      <path d="M22 19V98" stroke="white" strokeWidth="2" />
+      <circle cx="22" cy="13" r="6" fill="#fff" />
+      <path
+        d="M25 24Q44 8 65 21T107 21V76Q88 89 64 76T25 78Z"
+        fill={red ? "#ff253d" : "#16d564"}
+      />
+      <path d="M31 27q11-9 24-5" stroke="white" strokeWidth="3.5" />
+      {red ? (
+        <g transform="translate(65 46) rotate(13)">
+          <path
+            d="M-23-10Q-35-14-30-29Q-25-19-15-19M16-18Q29-18 34-30Q36-15 26-9"
+            fill={ink}
+          />
+          <path d="M-18-5l11 3m14 0 11-3" strokeWidth="4.5" />
+          <ellipse cx="-11" cy="1" rx="2.7" ry="5" fill={ink} />
+          <ellipse cx="11" cy="1" rx="2.7" ry="5" fill={ink} />
+          <path d="M-14 10Q-4 14 15 7Q5 32-14 10Z" fill="white" />
+        </g>
       ) : (
-        <g fill={ink} stroke="none">
-          <ellipse cx="-8" cy="-2" rx="3.2" ry="7" />
-          <ellipse cx="8" cy="-2" rx="3.2" ry="7" />
+        <g transform="translate(65 44) rotate(12)">
+          <Shades />
+          <path d="M-12 11q11 15 25-2M10 8l6 1" strokeWidth="3.7" />
         </g>
       )}
-      {kind === 3 ? (
-        <ellipse cx="0" cy="11" rx="2.6" ry="3.4" />
-      ) : kind === 4 ? (
-        <path d="M-7 14q6-9 13 0" />
+      {red ? (
+        <path d="M6 45 0 53l10-2-6 10M89 89l5 11m5-15 9 6" />
       ) : (
-        <path d="M-14 9q13 16 27 0" />
+        <>
+          <Flash x={91} y={95} scale={0.85} />
+          <path d="M39 83l-4 9m12-7 2 9" />
+        </>
       )}
     </g>
   );
 }
-function Shine({ x, y, r = 1 }) {
+function Match() {
   return (
-    <path
-      transform={"translate(" + x + " " + y + ") scale(" + r + ")"}
-      d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9"
-      fill={ink}
-      strokeWidth="1.3"
-    />
+    <g>
+      <path
+        fill="#ff3878"
+        d="M64 102Q-4 69 20 33Q39 11 56 33Q79-2 99 22Q122 53 64 102Z"
+      />
+      <path d="M24 48q1-17 14-17" stroke="white" strokeWidth="4" />
+      <g transform="rotate(-12 60 58)">
+        <ellipse cx="47" cy="52" rx="4" ry="9" fill={ink} />
+        <path d="M65 52q9-10 16 0M42 66q17 21 34-4M73 60l6 3" strokeWidth="4" />
+        <path d="M31 60l3-4m1 6 3-4m41-1 3-4m2 5 3-4" strokeWidth="2.5" />
+      </g>
+      <Flash x={14} y={18} scale={0.78} />
+      <Flash x={99} y={81} />
+      <path d="M46 14 42 5m15 11 5-9" />
+    </g>
   );
 }
-export function Sticker({ i }) {
+function Talking() {
+  return (
+    <g>
+      <path
+        d="M17 71C-2 42 12 11 51 11 87 11 98 38 83 60Q72 78 38 76L17 92Z"
+        fill="#fff"
+        transform="rotate(-9 49 48)"
+      />
+      <g fill={ink}>
+        <circle cx="28" cy="43" r="3.8" />
+        <circle cx="43" cy="40" r="3.8" />
+        <circle cx="58" cy="37" r="3.8" />
+      </g>
+      <g transform="rotate(12 76 69)">
+        <path
+          d="M96 91Q62 107 43 82C26 52 56 36 80 41Q127 48 107 84L114 98Z"
+          fill="#398cff"
+        />
+        <ellipse cx="66" cy="63" rx="3.1" ry="6.2" fill={ink} />
+        <ellipse cx="84" cy="63" rx="3.1" ry="6.2" fill={ink} />
+        <path d="M60 73Q75 89 91 72" strokeWidth="4" />
+      </g>
+      <path d="M96 27l9-12m-2 18 11-2" />
+    </g>
+  );
+}
+function Maybe() {
+  return (
+    <g>
+      <g transform="rotate(-13 58 62)">
+        <path
+          d="M45 30C15 32 9 56 20 76Q32 104 64 96C99 89 100 54 78 37Q66 26 45 30Z"
+          fill="#ffaf1d"
+        />
+        <path d="M29 47q4-8 14-10" stroke="white" strokeWidth="4" />
+        <ellipse cx="46" cy="57" rx="4" ry="7" fill={ink} />
+        <ellipse cx="69" cy="57" rx="4" ry="7" fill={ink} />
+        <path
+          d="M38 46l13-2m11-2q9-8 17 0M45 76q4-8 11-3t12-3"
+          strokeWidth="4"
+        />
+      </g>
+      <path
+        d="M73 13Q89-4 104 9Q119 25 102 35L95 40 93 46 82 43Q83 32 93 26C104 18 93 11 83 22Z"
+        fill="white"
+      />
+      <circle cx="87" cy="55" r="5" fill="white" />
+      <path d="M10 37l-5-6m14-1-4-11m77 64 10 6m-6-16 10 1" />
+    </g>
+  );
+}
+function GhostSticker() {
+  return (
+    <g>
+      <g transform="rotate(12 63 57)">
+        <path
+          d="M14 91Q29 77 29 46C28 1 97-3 99 44L100 99Q96 102 83 91Q74 109 60 94Q47 107 36 92Q15 100 14 91Z"
+          fill="#fff"
+        />
+        <g fill={ink}>
+          <ellipse cx="55" cy="41" rx="5" ry="9" />
+          <ellipse cx="79" cy="41" rx="5" ry="9" />
+          <ellipse cx="68" cy="60" rx="6" ry="8" />
+        </g>
+        <path
+          d="M41 38q0-7 5-12m-11 42q6-15 13-9t0 16m45-8q-9-15-14-4"
+          strokeWidth="3"
+        />
+      </g>
+      <path d="M11 42l11 2m-16 8 13 2m-7 10 9-1" strokeWidth="4" />
+      <Flash x={34} y={18} scale={0.75} />
+    </g>
+  );
+}
+const art = {
+  New: Match,
+  Contacted: Talking,
+  "Good response": FlagSticker,
+  Unsure: Maybe,
+  "No response": GhostSticker,
+  Rejected: FlagSticker,
+};
+export function Sticker({ id }) {
+  const Drawing = art[id];
   return (
     <svg
       className="sticker"
@@ -46,79 +191,11 @@ export function Sticker({ i }) {
       viewBox="0 0 120 112"
       fill="none"
       stroke={ink}
-      strokeWidth="2.8"
+      strokeWidth="3.5"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {
-        [
-          <g key="a">
-            <g transform="rotate(-13 60 60)">
-              <path
-                fill="#9460ff"
-                d="M59 12 68 32 85 20 84 42 105 39 92 56 110 66 89 73 97 93 76 85 72 105 58 89 43 105 40 84 19 91 27 72 7 63 26 54 14 35 37 40 36 18 52 32Z"
-              />
-              <Face x={57} y={56} />
-            </g>
-            <Shine x={18} y={23} />
-            <Shine x={94} y={15} r={0.67} />
-          </g>,
-          <g key="b">
-            <path
-              strokeDasharray="4 6"
-              d="M3 99C40 101 46 73 26 77S27 109 61 84"
-            />
-            <path fill="#589cfb" d="M10 48 109 15 82 99 55 75 36 88 36 62Z" />
-            <path fill="#c7eaff" d="M10 48 109 15 36 62Z" />
-            <path fill="#307fe8" d="M36 62 109 15 48 68 36 88Z" />
-            <path d="M48 68 55 75M33 29 22 24M44 25l-4-12M90 96l8-21" />
-            <g transform="rotate(30 74 64) scale(1)">
-              <g transform="translate(74 62) scale(.68)">
-                <Face x={0} y={0} />
-              </g>
-            </g>
-          </g>,
-          <g key="c">
-            <g transform="rotate(12 60 59)">
-              <path
-                fill="#36cc85"
-                d="M42 29C45 5 76 6 79 29 99 17 116 45 96 59 117 74 99 100 79 89 78 113 43 113 42 89 19 99 6 72 24 59 6 46 20 17 42 29Z"
-              />
-              <circle cx="60" cy="59" r="26" fill="#fff596" />
-              <Face y={55} />
-            </g>
-            <Shine x={17} y={21} r={0.8} />
-            <Shine x={100} y={99} r={0.6} />
-            <path d="m92 18 5-9m3 16 9-4" />
-          </g>,
-          <g key="d">
-            <g transform="rotate(-11 56 65)">
-              <path
-                fill="#ffba29"
-                d="M31 93C-3 68 18 24 57 27 102 27 115 77 78 94 70 98 57 99 49 98L24 105Z"
-              />
-              <Face kind={3} x={54} y={61} />
-            </g>
-            <path
-              d="M66 34h10L66 45h10M81 18h13L81 32h13M98 5h15L98 21h15"
-              strokeWidth="3.5"
-            />
-          </g>,
-          <g key="e">
-            <g transform="rotate(11 60 62)">
-              <path
-                fill="#ff6473"
-                d="M57 100Q1 70 12 41C17 24 39 16 54 34L45 54 59 59 47 76Z"
-              />
-              <path
-                fill="#ff6473"
-                d="M64 101 59 78 72 55 57 49 66 32C88 8 119 33 106 61Q97 82 64 101Z"
-              />
-              <path d="m26 46 8 8m0-8-8 8m53-8 8 8m0-8-8 8M32 67q5-6 11-3m30 0q6-3 10 3M13 26 6 20m15 0-2-10m66 76 10 3m-16 4 4 8" />
-            </g>
-          </g>,
-        ][i]
-      }
+      <Drawing red={id === "Rejected"} />
     </svg>
   );
 }

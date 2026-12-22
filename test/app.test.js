@@ -4,7 +4,7 @@ import { randomBytes, createHmac } from "node:crypto";
 import { app } from "../server/index.js";
 import { store, sourceFor, verify } from "../server/store.js";
 import { google, mime, sheetRequest } from "../server/google.js";
-import { csv, today, cleanLead } from "../src/model.js";
+import { csv, today, cleanLead, rows, pipeline } from "../src/model.js";
 const env = {
   APP_MODE: "live",
   TEAM_EMAILS: "owner@example.com,member@example.com",
@@ -285,4 +285,43 @@ test("real HTTP flow with simulated providers, webhook GET, POST, access control
     "Good response",
   );
   assert.equal((await http("/api/save", edit)).status, 409);
+});
+
+test("stage labels preserve stored IDs and match CSV and Sheets colours", (t) => {
+  const db = fixture(t);
+  const stages = [
+    ["New", "New match"],
+    ["Contacted", "Talking stage"],
+    ["Good response", "Green flag"],
+    ["Unsure", "Situationship"],
+    ["No response", "Ghosted"],
+    ["Rejected", "Red flag"],
+  ];
+  const leads = stages.map(([status]) =>
+    db.save({
+      name: "Lead",
+      phone: "+910000000000",
+      status,
+      source: "WhatsApp",
+    }),
+  );
+  const output = rows(leads, team);
+  const snapshot = sheetRequest(output).requests[1].updateCells.rows;
+  const exported = csv(leads, team);
+  for (const [i, [id, label]] of stages.entries()) {
+    assert.equal(db.find(leads[i].id).status, id);
+    assert.equal(output[i + 1][4], label);
+    assert.ok(exported.includes('"' + label + '"'));
+    const cell = snapshot[i + 1].values[4];
+    assert.equal(cell.userEnteredValue.stringValue, label);
+    assert.deepEqual(
+      Object.values(cell.userEnteredFormat.backgroundColor).map((c) =>
+        Math.round(255 * c),
+      ),
+      pipeline[i].color.match(/[0-9a-f]{2}/gi).map((x) => parseInt(x, 16)),
+    );
+  }
+  const unsure = db.save({ ...leads[4], status: "Unsure" });
+  assert.equal(unsure.status, "Unsure");
+  assert.equal(unsure.id, leads[4].id);
 });

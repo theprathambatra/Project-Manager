@@ -2,6 +2,21 @@
 
 A small shared lead inbox for Instagram ads that start conversations on WhatsApp. Open an enquiry to review messages, add notes or set a follow-up. Change the status and owner directly from Sheet or Board. Select a coloured card to filter and select it again to reset.
 
+## The six stages
+
+| Inbox card | When to use it |
+| --- | --- |
+| New matches | A new enquiry just landed. |
+| Talking stage | Someone on the team has reached out. |
+| Green flags | The lead responded positively. |
+| Situationships | They replied and are still deciding. |
+| Ghosted | You reached out and got no response. |
+| Red flags | The enquiry was rejected. |
+
+Select a status to see its meaning. Search by the nickname or the previous status. Existing lead IDs and status values stay intact. CSV and Google Sheets use the new labels. These nicknames are for the team and stay out of the default customer email draft.
+
+Hover over the Leadloop logo or focus it with the keyboard to see the eyes blink and the two o’s join into an infinity sign. On phones, open the menu and tap the logo. Reduced motion keeps the wordmark change and skips the blink.
+
 ## Try the demo
 
 Use Node 24.14+ and npm. From a fresh checkout without an environment file, run the following.

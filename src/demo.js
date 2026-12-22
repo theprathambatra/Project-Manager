@@ -7,7 +7,7 @@ const team = ["Aarav Sethi", "Mira Kapoor", "Kabir Rao", "Dev Malhotra"].map(
   (name, i) => ({ name, id: "demo" + i }),
 );
 function seed() {
-  const order = [0, 1, 2, 3, 0, 4, 2, 1, 0, 3, 1, 0, 2, 1, 1, 0];
+  const order = [0, 1, 2, 3, 4, 5, 2, 1, 0, 4, 1, 0, 2, 1, 3, 0];
   return names.map((name, i) => {
     const created =
       Date.now() -
@@ -34,11 +34,14 @@ function seed() {
       notes: "",
       messages: [
         {
-          body: [
-            "Hi, could you share your website packages?",
-            "We’re looking for help with a new brand. Can we schedule a call?",
-            "Hi! I’d like a quote for social media management.",
-          ][i % 3],
+          body:
+            order[i % 16] === 3
+              ? "Love it. Can we circle back once the budget is confirmed?"
+              : [
+                  "Hi, could you share your website packages?",
+                  "We’re looking for help with a new brand. Can we schedule a call?",
+                  "Hi! I’d like a quote for social media management.",
+                ][i % 3],
           time: created,
         },
       ],

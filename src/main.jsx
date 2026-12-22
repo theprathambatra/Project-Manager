@@ -35,9 +35,18 @@ import {
   RefreshCw,
   ExternalLink,
 } from "lucide-react";
-import { stages, sources, today, csv, phoneNumber } from "./model";
+import {
+  pipeline,
+  stageOptions,
+  stageFor,
+  stages,
+  sources,
+  today,
+  csv,
+  phoneNumber,
+} from "./model";
 import { demo } from "./demo";
-import { Sticker, Avatar, Brand } from "./art";
+import { Sticker, Avatar, Brand, StatusIcon } from "./art";
 import "./style.css";
 const pages = ["Lead inbox", "Follow-ups", "Insights", "Integrations"];
 const icons = [Inbox, CalendarClock, ChartNoAxesCombined, Blocks];
@@ -100,11 +109,60 @@ function Identity({ l }) {
   );
 }
 function Logo() {
+  const [hovered, hover] = state(false);
+  const [focused, focus] = state(false);
+  const [tap, play] = state(0);
+  effect(() => {
+    if (!tap) return;
+    const timer = setTimeout(() => play(0), 1400);
+    return () => clearTimeout(timer);
+  }, [tap]);
+  const looped = hovered || focused || !!tap;
+  const circles =
+    "M16 9 C16 0 2.5 0 2.5 9 C2.5 18 16 18 16 9 M18 9 C18 18 31.5 18 31.5 9 C31.5 0 18 0 18 9";
+  const infinity =
+    "M17 9 C10 -1 2.5 1 2.5 9 C2.5 17 10 19 17 9 M17 9 C24 19 31.5 17 31.5 9 C31.5 1 24 -1 17 9";
   return (
-    <div className="logo">
-      <img src="/loop.svg" alt="" width="39" />
-      leadloop
-    </div>
+    <button
+      type="button"
+      className="logo"
+      aria-label="Animate Leadloop logo"
+      data-looped={looped}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") hover(true);
+      }}
+      onPointerLeave={() => hover(false)}
+      onFocus={(e) => focus(e.currentTarget.matches(":focus-visible"))}
+      onBlur={() => focus(false)}
+      onClick={() => play((n) => n + 1)}
+    >
+      <svg aria-hidden="true" className="bloom" viewBox="0 0 48 48">
+        <path
+          fill="#6a36ff"
+          d="M16 9a8 8 0 0 1 16 0 8 8 0 0 1 11 11 8 8 0 0 1-4 15 8 8 0 0 1-15 6 8 8 0 0 1-15-6 8 8 0 0 1-4-15A8 8 0 0 1 16 9Z"
+        />
+        <g transform="rotate(-12 24 23)" fill="white">
+          <g key={tap ? "play" + tap : "idle"} className="eyes">
+            <ellipse cx="19" cy="23" rx="3" ry="7" />
+            <ellipse cx="29" cy="23" rx="3" ry="7" />
+          </g>
+        </g>
+      </svg>
+      <span aria-hidden="true" className="wordmark">
+        leadl
+        <svg
+          className="double-o"
+          viewBox="0 0 34 18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4.4"
+          strokeLinecap="round"
+        >
+          <path d={looped ? infinity : circles} />
+        </svg>
+        p
+      </span>
+    </button>
   );
 }
 function Person({ team, id, short = false }) {
@@ -150,7 +208,7 @@ function Modal({ title, close, children }) {
   }, []);
   return (
     <dialog
-      aria-label={title}
+      aria-label={typeof title === "string" ? title : "Menu"}
       ref={el}
       onCancel={close}
       onClick={(e) => {
@@ -159,7 +217,7 @@ function Modal({ title, close, children }) {
     >
       <div className="inside">
         <header>
-          <h2>{title}</h2>
+          {typeof title === "string" ? <h2>{title}</h2> : title}
           <button className="icon" aria-label="Close" onClick={close}>
             <X />
           </button>
@@ -227,7 +285,7 @@ function Editor({ lead = {}, team, onSave, close, busy }) {
           {field("email", "Email", "email")}
         </div>
         <div className="pair">
-          {field("status", "Status", "", stages)}
+          {field("status", "Status", "", stageOptions)}
           {field("owner", "Assigned to", "", [
             { id: "", name: "Unassigned" },
             ...team,
@@ -403,6 +461,9 @@ function App() {
           l.name,
           l.phone,
           l.email,
+          stageFor(l.status).label,
+          stageFor(l.status).heading,
+          l.status,
           l.campaign,
           l.notes,
           l.ad,
@@ -438,12 +499,12 @@ function App() {
       <Picker
         label={"Status for " + l.name}
         value={l.status}
-        options={stages}
+        options={stageOptions}
         change={(status) => save({ ...l, status })}
         cls={"badge s" + stages.indexOf(l.status)}
       >
-        <span className="dot" />
-        {l.status}
+        <StatusIcon id={l.status} />
+        {stageFor(l.status).label}
       </Picker>
     );
   }
@@ -545,7 +606,7 @@ function App() {
       <div className="shell">
         <aside>{side}</aside>
         {mobile && (
-          <Modal title="Menu" close={() => N(false)}>
+          <Modal title={<Logo />} close={() => N(false)}>
             <div
               className="mobnav"
               onClick={(e) => {
@@ -613,12 +674,14 @@ function App() {
                 <button
                   key={s}
                   className={"stage s" + i}
+                  title={pipeline[i].meaning}
+                  style={{ "--bg": pipeline[i].color }}
                   aria-pressed={s === status}
                   onClick={() => filter({ status: s === status ? "" : s })}
                 >
-                  <span>{s === "New" ? "New leads" : s}</span>
+                  <span>{pipeline[i].heading}</span>
                   <strong data-large={total(s) > 99}>{total(s)}</strong>
-                  <Sticker i={i} />
+                  <Sticker id={s} />
                 </button>
               ))}
             </section>
@@ -685,7 +748,9 @@ function App() {
                           : k === "owner"
                             ? team.find((t) => t.id === owner)?.name ||
                               "Unassigned"
-                            : filters[k]}{" "}
+                            : k === "status"
+                              ? stageFor(status).heading
+                              : filters[k]}{" "}
                         <X size={14} />
                       </button>
                     ) : null,
@@ -695,8 +760,10 @@ function App() {
               )}
               {!list.length ? (
                 <div className="empty">
-                  <Sticker i={3} />
-                  <h2>{page === 1 ? "No follow-ups here" : "No leads here"}</h2>
+                  <Sticker id="No response" />
+                  <h2>
+                    {page === 1 ? "No follow-ups here" : "No matches here"}
+                  </h2>
                   <p>
                     {base.length || owner || source || period || q || status
                       ? "Try clearing your filters."
@@ -712,7 +779,7 @@ function App() {
                     .map((s, i) => (
                       <section key={s} className={"s" + stages.indexOf(s)}>
                         <h3>
-                          {s} · {total(s)}
+                          {stageFor(s).heading} · {total(s)}
                         </h3>
                         {list
                           .filter((l) => l.status === s)
@@ -956,6 +1023,17 @@ function App() {
                   Choose a coloured card to focus on one status. Choose it again
                   to see all leads.
                 </p>
+                <dl className="key">
+                  {pipeline.map(({ id, label, meaning }, i) => (
+                    <div key={id} className={"s" + i}>
+                      <dt>
+                        <StatusIcon id={id} />
+                        {label}
+                      </dt>
+                      <dd>{meaning}</dd>
+                    </div>
+                  ))}
+                </dl>
                 <p>
                   Open a name to add notes, review messages or set a follow-up.
                   Change a status or assignee directly in the sheet or board.
@@ -1022,7 +1100,7 @@ function Filter({ filters, team, apply }) {
       }}
     >
       {[
-        ["status", "Status", stages],
+        ["status", "Status", stageOptions],
         ["owner", "Assigned to", [{ id: "none", name: "Unassigned" }, ...team]],
         ["source", "Source", sources],
       ].map(([k, title, options]) => (
@@ -1136,7 +1214,11 @@ function Insights({ leads, team, go, period }) {
       <div className="insights">
         {[
           ["Source", "source", sources],
-          ["Status", "status", stages],
+          [
+            "Status",
+            "status",
+            pipeline.map(({ heading, id }) => ({ name: heading, id })),
+          ],
           ["Owner", "owner", [...team, { name: "Unassigned", id: "none" }]],
         ].map(([name, k, opts]) => (
           <section key={k}>
@@ -1146,7 +1228,7 @@ function Insights({ leads, team, go, period }) {
                 n = leads.filter((l) => (l[k] || "none") === v).length;
               return (
                 <button
-                  className={"s" + (i % 5)}
+                  className={"s" + (i % stages.length)}
                   key={v}
                   onClick={() => go(0, { [k]: v, period })}
                 >

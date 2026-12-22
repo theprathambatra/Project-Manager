@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { rows, stages } from "../src/model.js";
+import { rows, pipeline } from "../src/model.js";
 import { fail } from "./store.js";
 const scope = {
   login: "",
@@ -34,21 +34,18 @@ export function mime(email, subject, body) {
   return { message: { raw: Buffer.from(raw).toString("base64url") } };
 }
 export function sheetRequest(values) {
-  const colors = [
-    [0.85, 0.78, 1],
-    [0.71, 0.85, 1],
-    [0.65, 0.93, 0.79],
-    [1, 0.9, 0.58],
-    [1, 0.75, 0.79],
-  ];
+  const colors = new Map(
+    pipeline.map(({ label, color }) => [
+      label,
+      color
+        .slice(1)
+        .match(/../g)
+        .map((hex) => parseInt(hex, 16) / 255),
+    ]),
+  );
   const data = values.map((row, i) => ({
     values: row.map((val, j) => {
-      const tint =
-        i === 0
-          ? [0.88, 0.84, 1]
-          : j === 4
-            ? colors[stages.indexOf(val)]
-            : null;
+      const tint = i === 0 ? [0.88, 0.84, 1] : j === 4 ? colors.get(val) : null;
       const format = tint
         ? {
             backgroundColor: { red: tint[0], green: tint[1], blue: tint[2] },
@@ -282,7 +279,8 @@ export function google(env, db, team, request = fetch) {
       if (force) fail(400, "Connect Sheets first.");
       return;
     }
-    const version = db.get("version") || 0;
+    // Refresh a previously synced sheet once when stage labels change.
+    const version = "pipeline2:" + (db.get("version") || 0);
     if (!force && version === db.get("syncedVersion")) return;
     active = (async () => {
       const accessToken = await access("sheets", owner);

@@ -1,10 +1,54 @@
-export const stages = [
-  "New",
-  "Contacted",
-  "Good response",
-  "No response",
-  "Rejected",
+// IDs match persisted lead records. Keep conversational labels out of storage.
+export const pipeline = [
+  {
+    id: "New",
+    label: "New match",
+    heading: "New matches",
+    meaning: "New enquiry",
+    color: "#ff99cf",
+  },
+  {
+    id: "Contacted",
+    label: "Talking stage",
+    heading: "Talking stage",
+    meaning: "Contacted",
+    color: "#74c6ff",
+  },
+  {
+    id: "Good response",
+    label: "Green flag",
+    heading: "Green flags",
+    meaning: "Good response",
+    color: "#91ef71",
+  },
+  {
+    id: "Unsure",
+    label: "Situationship",
+    heading: "Situationships",
+    meaning: "Still deciding",
+    color: "#ffde45",
+  },
+  {
+    id: "No response",
+    label: "Ghosted",
+    heading: "Ghosted",
+    meaning: "No response",
+    color: "#b89aff",
+  },
+  {
+    id: "Rejected",
+    label: "Red flag",
+    heading: "Red flags",
+    meaning: "Rejected",
+    color: "#ff796e",
+  },
 ];
+export const stages = pipeline.map((stage) => stage.id);
+export const stageFor = (id) => pipeline.find((stage) => stage.id === id);
+export const stageOptions = pipeline.map(({ id, label, meaning }) => ({
+  id,
+  name: label + " · " + meaning,
+}));
 export const sources = [
   "Instagram Ads",
   "WhatsApp",
@@ -98,7 +142,7 @@ export function rows(leads, team) {
       l.phone,
       l.email,
       l.source,
-      l.status,
+      stageFor(l.status).label,
       team.find((t) => t.id === l.owner)?.name || "",
       l.due,
       l.campaign,
