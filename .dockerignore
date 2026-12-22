@@ -1,0 +1,8 @@
+node_modules
+.env*
+.git
+data
+*.sqlite*
+dist
+coverage
+*.log

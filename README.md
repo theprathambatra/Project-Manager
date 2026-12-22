@@ -1,0 +1,76 @@
+# Leadloop
+
+A small shared lead inbox for Instagram ads that start conversations on WhatsApp. Open an enquiry to review messages, add notes or set a follow-up. Change the status and owner directly from Sheet or Board. Select a coloured card to filter and select it again to reset.
+
+## Try the demo
+
+Use Node 24.14+ and npm. From a fresh checkout without an environment file, run the following.
+
+```sh
+npm ci
+npm test
+npm run demo
+```
+
+Open [localhost:3000](http://localhost:3000). Choose **Integrations → Simulate enquiry**. The new record appears in the inbox. Assign it, change the status and add a follow-up date. Open **Follow-ups** to find it. Click **Demo workspace → Reset demo data** to start over.
+
+The demo stores fictional records in this browser. Keep customer information out of it. For a static preview on its own origin, `npm run sample` produces a demo-only build on Unix. Rebuild with `npm run build` before serving the real app.
+
+## Live setup
+
+Run one long-lived Node process behind HTTPS with a persistent local disk. GitHub holds source code. A static host alone cannot receive Meta webhooks, protect Google tokens or share SQLite records.
+
+### 1. Configure a private workspace
+
+- Copy `.env.example` to `.env` on the server or set equivalent runtime secrets. Never commit the filled file, customer exports, access tokens or backups. Use an encrypted volume with restricted access. Keep a tested SQLite backup and a separate backup of the token key.
+- Set `APP_MODE=live`, `PUBLIC_URL` to the exact HTTPS origin without a trailing slash and `DATA_DIR` to your persistent volume. The directory must be writable. Use the domain root.
+- Set `TEAM_EMAILS` to a comma-separated list of verified Google accounts and `TEAM_NAMES` to display names in the same order. The first is the admin who can connect Sheets. All members can read, edit and export all leads. Restart after changing membership. Review and reassign leads before removing a teammate. Disconnect Sheets before transferring admin ownership.
+- Generate a private 32-byte key using `openssl rand -hex 32` and store it as `TOKEN_KEY`. Losing it requires reconnecting Google. OAuth refresh tokens use AES-256-GCM. Customer records are readable by anyone with database access.
+- Create a web OAuth client in [Google Cloud](https://console.cloud.google.com/apis/credentials), configure the consent screen and allow the team under your chosen publishing status. Set the redirect URI to `https://YOUR-DOMAIN/auth/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Enable Gmail API and Google Sheets API. Check Google's production consent and verification requirements for the selected scopes before rolling out.
+- Keep all three Meta values empty until ready to configure the webhook. Without them, live team sign-in and manual entry still work.
+
+### 2. Start the server
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Alternatively build the included container. Use runtime secrets and a named volume.
+
+```sh
+docker build -t leadloop .
+docker run -d --name leadloop --restart unless-stopped --env-file .env \
+  -e APP_MODE=live -e HOST=0.0.0.0 -e DATA_DIR=/data -e PORT=3000 \
+  -v leadloop-data:/data -p 127.0.0.1:3000:3000 leadloop
+```
+
+Forward the domain to the process over a trusted reverse proxy. Preserve the original Origin header and raw webhook body. Omit query strings, request bodies and credentials from logs. Apply rate limits to sign-in routes and monitor failures. Team sessions expire after 12 hours or on a process restart.
+
+### 3. Connect the WhatsApp Business number
+
+1. In [Meta for Developers](https://developers.facebook.com/apps/), configure WhatsApp Cloud API for the business number used by the ads. Ensure the app is subscribed to the correct WhatsApp Business Account. Prefer a dedicated enquiries number because all incoming chats on the configured number are visible to the team.
+2. Set `META_APP_SECRET` to the Meta app secret, `META_PHONE_NUMBER_ID` to the number ID, and `META_VERIFY_TOKEN` to a separate random value that you generate. Restart the server.
+3. Set the callback to `https://YOUR-DOMAIN/webhooks/whatsapp`, enter the matching verify token and subscribe to the **messages** field. The server checks the raw POST signature and destination number. No sending token is required.
+4. Set `INSTAGRAM_AD_IDS` to a comma-separated list of IDs for ads running exclusively on Instagram. Do not include mixed-placement ads. A referral URL on instagram.com or an explicitly mapped ID sets Instagram Ads. Other ad referrals stay under Meta Ads. Messages without attribution stay under WhatsApp. Update the mapping as ads change.
+5. Test a real ad-to-WhatsApp conversation with a consenting tester. Send a follow-up and check the message history, ad label and phone number. The workspace refreshes every 15 seconds while open. Use **Integrations** to check the last received event.
+
+### 4. Connect Google
+
+- **Gmail** is per teammate. Sign in and choose **Integrations → Gmail → Connect** with the same account. Add an email to a lead and click the envelope to save an editable draft. Review the draft and send from Gmail yourself. The app requests `gmail.compose` for draft creation. It does not read inbound mail or send messages.
+- **Google Sheets** is workspace-wide. From the admin account, choose **Integrations → Google Sheets → Connect**. This uses `drive.file` to create a new spreadsheet. Changes are copied from Leadloop after connection and checked every 30 seconds. Failed updates remain pending and can be retried with **Sync now**. Use the spreadsheet as an output only. Its first tab, dimensions, formatting and filter are managed by the app. Use a separate workbook for manual reporting. Share only with authorized viewers.
+- **Disconnect** removes the saved credential locally. Revoke access in your Google account to invalidate Google's grant as well. An existing spreadsheet remains in Drive. Reconnecting Sheets after disconnect creates a new one.
+
+## Operating limits
+
+- Capture begins when the WhatsApp webhook is active. No historical import, Instagram Direct messages, instant forms, ad clicks without messages or outbound chat sync. Media appears as a caption or type. No attachment downloads.
+- Each WhatsApp message ID is accepted once. A new ad click ID opens a fresh enquiry, even for a returning phone. Without a click ID the same ad and phone may share a row. Ordinary replies attach to the latest relevant phone record. The team decides response status. It is never inferred from a button click.
+- The date filter applies to creation dates. Due dates use India time. Notes are shared. When edits conflict the second editor must reopen the lead. CSV export includes the filtered set, across pages. It guards against spreadsheet formulas.
+- Designed for small teams. The browser refreshes the full lead set and Sheets receives a full snapshot after changes. Plan pagination, retention and deletion procedures, backups and capacity tests before ingesting high volumes. No automatic data deletion. Set a retention policy for SQLite, exports and Sheets before production.
+
+## Verification
+
+`npm test` runs local tests with simulated providers, including signed webhooks over HTTP, duplicate delivery, unauthorized requests, team sign-in, conflict handling, spreadsheet and draft payloads. Live accounts require the smoke tests above.
+
+[Design notes and reference index](docs/references.md)
