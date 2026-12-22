@@ -1,11 +1,31 @@
-import { today, cleanLead, stages } from "./model.js";
+import { today, cleanLead, stages, crew } from "./model.js";
 const names =
   "Ananya Sharma,Rohan Mehta,Priya Kapoor,Aditya Singh,Neha Gupta,Karan Malhotra,Ishita Verma,Arjun Khanna,Diya Arora,Aman Jain,Nikita Rao,Dev Patel,Riya Sethi,Samir Sen,Varun Saxena,Kavya Das,Simran Gill,Vedant Shah,Aanya Roy,Maya Joshi,Rahul Chadha,Aditi Bajaj,Ankit Yadav,Zoya Khan,Vikram Bose,Meera Naik,Sid Khurana,Roshni Dutt,Aryan Lal,Harsh Tiwari,Shruti Bansal,Naman Kaur,Deepak Goel,Anjali Rana,Tara Kapoor,Nikhil Kumar,Shreya Arora,Vihaan Anand,Akash Sharma,Sahil Khanna,Payal Chopra,Manish Soni,Avni Shah,Manav Das,Divya Gill,Kiara Mishra,Sonia Kapoor,Mohit Rai".split(
     ",",
   );
-const team = ["Aarav Sethi", "Mira Kapoor", "Kabir Rao", "Dev Malhotra"].map(
-  (name, i) => ({ name, id: "demo" + i }),
-);
+const displayNames = (import.meta.env?.VITE_DEMO_NAMES || "").split(",");
+const team = crew.map((slot, i) => ({
+  ...slot,
+  id: "crew-" + i,
+  name: displayNames[i]?.trim() || slot.area,
+  admin: i < 4,
+}));
+const sampleOwner = (i) => team[i % team.length].id;
+// Preserve edited leads while retiring the old demo identities. Only untouched
+// fixture assignments are redistributed. Custom assignments become unassigned.
+function migrateOwners(leads) {
+  const oldOrder = [0, 1, 2, 0, 3, 1, 0, 2, 3];
+  for (const l of leads) {
+    if (!l.owner || team.some((t) => t.id === l.owner)) continue;
+    const i = /^sample(\d+)$/.exec(l.id)?.[1];
+    l.owner =
+      i !== undefined &&
+      l.updated === l.created &&
+      l.owner === "demo" + oldOrder[i % 9]
+        ? sampleOwner(Number(i))
+        : "";
+  }
+}
 function seed() {
   const order = [0, 1, 2, 3, 4, 5, 2, 1, 0, 4, 1, 0, 2, 1, 3, 0];
   return names.map((name, i) => {
@@ -27,7 +47,7 @@ function seed() {
           ? ""
           : ["Website design", "Brand identity", "Social media"][i % 3],
       status: stages[order[i % 16]],
-      owner: team[[0, 1, 2, 0, 3, 1, 0, 2, 3][i % 9]].id,
+      owner: sampleOwner(i),
       due: [1, 2, 3, 6, 7, 11, 12].includes(i)
         ? today(Date.now() + ([1, 2, 3].includes(i) ? 0 : i - 5) * 86400000)
         : "",
@@ -52,6 +72,7 @@ const key = "leadloop-demo-1";
 export function demo(action, data) {
   if (action === "reset") localStorage.removeItem(key);
   let leads = JSON.parse(localStorage.getItem(key) || "null") || seed();
+  migrateOwners(leads);
   if (action === "simulate") {
     const now = Date.now();
     leads.unshift({
@@ -81,5 +102,5 @@ export function demo(action, data) {
     leads = [lead, ...leads.filter((l) => l.id !== lead.id)];
   }
   localStorage.setItem(key, JSON.stringify(leads));
-  return { leads, team, me: team[0], demo: true };
+  return { leads, team, me: team[0], admin: team[0].admin, demo: true };
 }

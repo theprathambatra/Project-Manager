@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, createHmac } from "node:crypto";
-import { app } from "../server/index.js";
+import { app, teamFor } from "../server/index.js";
 import { store, sourceFor, verify } from "../server/store.js";
 import { google, mime, sheetRequest } from "../server/google.js";
 import { csv, today, cleanLead, rows, pipeline } from "../src/model.js";
@@ -324,4 +324,80 @@ test("stage labels preserve stored IDs and match CSV and Sheets colours", (t) =>
   const unsure = db.save({ ...leads[4], status: "Unsure" });
   assert.equal(unsure.status, "Unsure");
   assert.equal(unsure.id, leads[4].id);
+});
+
+test("five roles and explicit admin permissions with the original single-admin fallback", () => {
+  const ids = ["brand", "sales", "content", "dev", "web"].map(
+    (k) => k + "@example.com",
+  );
+  const config = {
+    TEAM_EMAILS: ids.join(","),
+    TEAM_AREAS: "Branding,Sales,Content,Development,Websites",
+    TEAM_ADMINS: ids.slice(0, 4).join(","),
+  };
+  const roster = teamFor(config);
+  assert.deepEqual(
+    roster.map((p) => p.admin),
+    [true, true, true, true, false],
+  );
+  assert.deepEqual(
+    roster.map((p) => p.title),
+    [
+      "Brand Cupid",
+      "Deal Whisperer",
+      "Scroll Stopper",
+      "Bug Exorcist",
+      "Lord of the Links",
+    ],
+  );
+  assert.deepEqual(
+    teamFor(env).map((p) => p.admin),
+    [true, false],
+  );
+  assert.throws(() =>
+    teamFor({ ...config, TEAM_ADMINS: "unknown@example.com" }),
+  );
+});
+
+test("demo replaces old profiles without losing leads or assigning a custom lead to the wrong person", async (t) => {
+  const { demo } = await import("../src/demo.js");
+  const storage = new Map();
+  const prev = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => storage.get(key),
+      setItem: (k, v) => storage.set(k, v),
+      removeItem: (k) => storage.delete(k),
+    },
+  });
+  t.after(() => {
+    if (prev) Object.defineProperty(globalThis, "localStorage", prev);
+    else delete globalThis.localStorage;
+  });
+  const { team, leads } = demo("state");
+  assert.equal(team.length, 5);
+  assert.equal(team.filter((p) => p.admin).length, 4);
+  assert.equal(new Set(leads.map((l) => l.owner)).size, 5);
+  storage.set(
+    "leadloop-demo-1",
+    JSON.stringify([
+      { ...leads[0], owner: "demo0" },
+      {
+        ...leads[1],
+        owner: "demo1",
+        updated: leads[1].updated + 10,
+        notes: "Keep me",
+      },
+      { ...leads[2], id: "manual", owner: "demo2" },
+    ]),
+  );
+  const migrated = demo("state").leads;
+  assert.deepEqual(
+    migrated.map((l) => l.owner),
+    [team[0].id, "", ""],
+  );
+  assert.equal(migrated[1].notes, "Keep me");
+  demo("save", { ...migrated[1], owner: team[4].id });
+  assert.equal(demo("state").leads[0].owner, team[4].id);
 });

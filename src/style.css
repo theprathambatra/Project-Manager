@@ -246,8 +246,8 @@ nav b {
 }
 .team {
   border-top: 1px solid var(--line);
-  padding-top: 27px;
-  margin: 25px 0;
+  padding-top: 22px;
+  margin: 20px 0 10px;
   gap: 2px;
 }
 .team > button {
@@ -256,9 +256,118 @@ nav b {
   gap: 10px;
   overflow-wrap: anywhere;
 }
-.team small {
-  font-size: 0.75rem;
+.team .avatar {
+  width: 33px;
+  height: 33px;
+}
+.profile-copy {
+  min-width: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+.profile-copy strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 710;
+  letter-spacing: -0.025em;
+}
+.profile-copy small {
+  display: block;
+  font-size: 0.775rem;
+  font-weight: 500;
+  margin-top: 2px;
+  letter-spacing: -0.006em;
+  color: #626171;
+}
+.crown.lucide {
+  width: 14px;
+  color: #8a5300;
+  fill: #ffda57;
+  stroke-width: 2;
+}
+.roster {
+  display: grid;
+  gap: 10px;
+}
+.teammate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 14px;
+}
+.teammate .avatar {
+  width: 43px;
+  height: 43px;
+}
+.teammate small {
+  font-size: 0.85rem;
+}
+.access {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.77rem;
+  line-height: 1;
+  background: #f1f1f6;
+  color: #4e4e60;
+  font-weight: 670;
+  padding: 7px 10px;
+  border-radius: 20px;
   margin-left: auto;
+}
+.access.admin {
+  background: #ede7ff;
+  color: #5628bf;
+}
+.access .lucide {
+  width: 14px;
+}
+@media (min-width: 1101px) and (max-height: 860px) {
+  .brandline {
+    padding-top: 20px;
+    padding-bottom: 2px;
+  }
+  nav {
+    margin-top: 22px;
+    gap: 1px;
+  }
+  .team {
+    margin: 12px 0 4px;
+    padding-top: 15px;
+  }
+  .team > button {
+    padding-block: 5px;
+  }
+  .bottom {
+    padding-top: 2px;
+  }
+  .bottom .account {
+    padding: 12px 3px;
+    margin-top: 5px;
+  }
+}
+@media (max-width: 440px) {
+  .teammate {
+    padding: 11px 8px;
+    gap: 8px;
+  }
+  .teammate .avatar {
+    width: 35px;
+    height: 35px;
+  }
+  .teammate small {
+    font-size: 0.76rem;
+  }
+  .access {
+    font-size: 0.72rem;
+    padding: 6px 7px;
+  }
+  .teammate strong {
+    font-size: 0.93rem;
+  }
 }
 .avatar {
   width: 29px;

@@ -200,63 +200,68 @@ export function Sticker({ id }) {
   );
 }
 export function Avatar({ index = 0 }) {
-  let n = index % 4,
-    skin = ["#d99158", "#f7b079", "#c08256", "#edac70"][n],
-    hair = "#251d2c";
+  const n = index % 5;
+  const colors = ["#ffaad2", "#a0ee7c", "#ffdf57", "#bc9dff", "#87d9ff"];
   return (
-    <svg aria-hidden="true" className="avatar" viewBox="0 0 48 48">
+    <svg
+      aria-hidden="true"
+      className="avatar"
+      viewBox="0 0 48 48"
+      stroke={ink}
+      strokeWidth="2.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <circle
         cx="24"
         cy="24"
-        r="24"
-        fill={["#d2c3ff", "#ffd0df", "#ade2fb", "#ffdf93"][n]}
+        r="23"
+        fill={colors[n] || colors[0]}
+        strokeWidth="1.5"
       />
-      {n === 1 && <path fill={hair} d="M8 40Q8 6 24 5T40 40Z" />}
-      <path
-        fill={["#4335a7", "#ed5675", "#055878", "#373336"][n]}
-        d="M3 52Q6 35 22 34Q39 34 45 52"
-      />
-      <rect x="19" y="27" width="10" height="12" rx="5" fill={skin} />
-      <g transform="rotate(-6 24 23)">
-        <path
-          fill={skin}
-          d="M13 16Q23 2 35 16v6q7-3 2 5l-2 1q-1 9-11 9t-11-9q-7-6 0-6Z"
-        />
-        <path
-          fill={hair}
-          d={
-            [
-              "M12 23Q5 13 13 11Q14 5 21 7Q27 1 34 8Q43 11 35 24L32 15Q22 21 15 16Z",
-              "M11 25Q7 5 24 6T36 26Q31 19 29 13Q23 19 15 19Z",
-              "M12 24Q5 21 10 16Q5 10 14 10Q12 4 21 6Q25 1 30 6Q39 4 37 12Q43 15 35 24L32 17Q24 20 16 16Z",
-              "M13 25Q4 6 25 6Q42 7 35 25L32 16L15 16Z",
-            ][n]
-          }
-        />
-        {n === 0 || n === 3 ? (
-          <path
-            fill={hair}
-            d="M13 23Q15 29 19 28Q24 26 29 28Q34 29 35 23Q35 37 24 37T13 23"
-          />
-        ) : null}
-        <g fill={hair}>
-          <circle cx="19" cy="23" r="1.4" />
-          <circle cx="29" cy="23" r="1.4" />
-        </g>
-        <path
-          d="M21 30q3 3 6 0"
-          fill="none"
-          stroke={n === 0 || n === 3 ? "white" : hair}
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        {n === 2 && (
-          <g fill="none" stroke={hair} strokeWidth="1.5">
-            <circle cx="18" cy="23" r="5" />
-            <circle cx="30" cy="23" r="5" />
-          </g>
-        )}
-      </g>
+      {
+        [
+          <g key="brand" transform="rotate(-12 24 24)">
+            <path d="M8 36 39 11m-7 0h7v7M7 29l1 7 7 1" fill="none" />
+            <path
+              fill="#ff4171"
+              d="M24 38C19 34 5 25 11 16Q16 9 24 16Q32 9 37 16C43 26 29 34 24 38Z"
+            />
+            <path d="M17 21v3m10-2q2-3 4 0M20 27q4 5 8 0" fill="none" />
+          </g>,
+          <g key="sales" transform="rotate(9 24 24)">
+            <circle cx="24" cy="25" r="15" fill="#ffe34e" />
+            <path d="M8 18h32l-4 9H27l-3-6-3 6h-9Z" fill={ink} />
+            <path d="m14 24 3-4m14 4 3-4" stroke="white" />
+            <path d="M20 31q5 5 10-1" fill="none" />
+            <path
+              d="m34 6 2 5 5 1-5 2-2 5-2-5-5-2 5-1Z"
+              fill="white"
+              strokeWidth="1.5"
+            />
+          </g>,
+          <g key="content" transform="rotate(-9 24 24)">
+            <path d="M9 21h30v12q0 5-5 5H14q-5 0-5-5Z" fill="#fff" />
+            <path d="M9 14 38 9l1 7-29 5Z" fill={ink} />
+            <path d="m14 19 4-6m6 5 4-6m5 5 4-6" stroke="#fff" />
+            <path d="M21 25v9l8-4.5Z" fill="#ff385e" />
+          </g>,
+          <g key="dev">
+            <path d="M24 11v5m-15 7H6v7h3m30-7h3v7h-3" />
+            <circle cx="24" cy="10" r="3" fill="#ff729a" />
+            <rect x="9" y="15" width="30" height="23" rx="7" fill="white" />
+            <rect x="13" y="19" width="22" height="12" rx="5" fill={ink} />
+            <path d="m18 23 3 2-3 2m7 0h5" stroke="#abff65" fill="none" />
+            <path d="M21 34h6" />
+          </g>,
+          <g key="web" transform="rotate(-10 24 24)">
+            <circle cx="22" cy="22" r="14" fill="#4799fa" />
+            <path d="M9 18h26M9 26h26" fill="none" />
+            <ellipse cx="22" cy="22" rx="6" ry="14" fill="none" />
+            <path d="m24 21 16 9-6 1 4 8-5 2-4-8-5 5Z" fill="#fff" />
+          </g>,
+        ][n]
+      }
     </svg>
   );
 }

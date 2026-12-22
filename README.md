@@ -31,6 +31,22 @@ Open [localhost:3000](http://localhost:3000). Choose **Integrations → Simulate
 
 The demo stores fictional records in this browser. Keep customer information out of it. For a static preview on its own origin, `npm run sample` produces a demo-only build on Unix. Rebuild with `npm run build` before serving the real app.
 
+## Team profiles
+
+The demo has five profiles. Open the team icon for titles and permissions, or select a name to filter the inbox.
+
+| Area | Designation | Demo access |
+| --- | --- | --- |
+| Branding | Brand Cupid | Admin |
+| Sales | Deal Whisperer | Admin |
+| Content | Scroll Stopper | Admin |
+| Development | Bug Exorcist | Admin |
+| Websites | Lord of the Links | Member |
+
+The public checkout uses department names. For a private preview, set `VITE_DEMO_NAMES` to five comma-separated display names in the order above before building. These names appear in the JavaScript delivered to viewers. Keep real names in a private deployment and keep all credentials out of client variables. Demo profiles do not grant sign-in access.
+
+On upgrade, untouched sample assignments are distributed among the new team. Edited leads previously assigned to removed profiles become unassigned. Notes, follow-ups and statuses remain intact.
+
 ## Live setup
 
 Run one long-lived Node process behind HTTPS with a persistent local disk. GitHub holds source code. A static host alone cannot receive Meta webhooks, protect Google tokens or share SQLite records.
@@ -39,7 +55,7 @@ Run one long-lived Node process behind HTTPS with a persistent local disk. GitHu
 
 - Copy `.env.example` to `.env` on the server or set equivalent runtime secrets. Never commit the filled file, customer exports, access tokens or backups. Use an encrypted volume with restricted access. Keep a tested SQLite backup and a separate backup of the token key.
 - Set `APP_MODE=live`, `PUBLIC_URL` to the exact HTTPS origin without a trailing slash and `DATA_DIR` to your persistent volume. The directory must be writable. Use the domain root.
-- Set `TEAM_EMAILS` to a comma-separated list of verified Google accounts and `TEAM_NAMES` to display names in the same order. The first is the admin who can connect Sheets. All members can read, edit and export all leads. Restart after changing membership. Review and reassign leads before removing a teammate. Disconnect Sheets before transferring admin ownership.
+- Set `TEAM_EMAILS` to a comma-separated list of verified Google accounts and `TEAM_NAMES` to display names in the same order. Use `TEAM_AREAS` in the same order for the five designations. The first email owns the Sheets connection and is always an admin. Add any other admins by email in `TEAM_ADMINS`. For a four-admin setup include the first four addresses, using the order in the table above. Only workspace admins can trigger manual sheet sync. The owner manages the Google connection. All members can read, edit and export all leads. Restart after changing membership. Review and reassign leads before removing a teammate. Disconnect Sheets before transferring admin ownership.
 - Generate a private 32-byte key using `openssl rand -hex 32` and store it as `TOKEN_KEY`. Losing it requires reconnecting Google. OAuth refresh tokens use AES-256-GCM. Customer records are readable by anyone with database access.
 - Create a web OAuth client in [Google Cloud](https://console.cloud.google.com/apis/credentials), configure the consent screen and allow the team under your chosen publishing status. Set the redirect URI to `https://YOUR-DOMAIN/auth/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Enable Gmail API and Google Sheets API. Check Google's production consent and verification requirements for the selected scopes before rolling out.
 - Keep all three Meta values empty until ready to configure the webhook. Without them, live team sign-in and manual entry still work.
@@ -74,7 +90,7 @@ Forward the domain to the process over a trusted reverse proxy. Preserve the ori
 ### 4. Connect Google
 
 - **Gmail** is per teammate. Sign in and choose **Integrations → Gmail → Connect** with the same account. Add an email to a lead and click the envelope to save an editable draft. Review the draft and send from Gmail yourself. The app requests `gmail.compose` for draft creation. It does not read inbound mail or send messages.
-- **Google Sheets** is workspace-wide. From the admin account, choose **Integrations → Google Sheets → Connect**. This uses `drive.file` to create a new spreadsheet. Changes are copied from Leadloop after connection and checked every 30 seconds. Failed updates remain pending and can be retried with **Sync now**. Use the spreadsheet as an output only. Its first tab, dimensions, formatting and filter are managed by the app. Use a separate workbook for manual reporting. Share only with authorized viewers.
+- **Google Sheets** is workspace-wide. From the workspace owner account, choose **Integrations → Google Sheets → Connect**. This uses `drive.file` to create a new spreadsheet. Changes are copied from Leadloop after connection and checked every 30 seconds. Failed updates remain pending and can be retried with **Sync now**. Use the spreadsheet as an output only. Its first tab, dimensions, formatting and filter are managed by the app. Use a separate workbook for manual reporting. Share only with authorized viewers.
 - **Disconnect** removes the saved credential locally. Revoke access in your Google account to invalidate Google's grant as well. An existing spreadsheet remains in Drive. Reconnecting Sheets after disconnect creates a new one.
 
 ## Operating limits

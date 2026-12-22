@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync } from "node:fs";
 import { store, verify, fail } from "./store.js";
+import { crew } from "../src/model.js";
 import { google } from "./google.js";
 
 const list = (s) =>
@@ -8,11 +9,31 @@ const list = (s) =>
     .split(",")
     .map((v) => v.trim())
     .filter(Boolean);
-const teamFor = (env) =>
-  list(env.TEAM_EMAILS?.toLowerCase()).map((id, i) => ({
+export function teamFor(env) {
+  const emails = list(env.TEAM_EMAILS?.toLowerCase());
+  const names = list(env.TEAM_NAMES);
+  const admins = list(env.TEAM_ADMINS?.toLowerCase());
+  const areas = list(env.TEAM_AREAS);
+  if (
+    new Set(emails).size !== emails.length ||
+    admins.some((id) => !emails.includes(id))
+  )
+    throw Error(
+      "Use unique team addresses and list only team members as admins.",
+    );
+  if (
+    areas.length &&
+    (areas.length !== emails.length ||
+      areas.some((area) => !crew.some((p) => p.area === area)))
+  )
+    throw Error("Check TEAM_AREAS against the configured team.");
+  return emails.map((id, i) => ({
+    ...crew.find((p) => p.area === areas[i]),
     id,
-    name: list(env.TEAM_NAMES)[i] || id.split("@")[0],
+    name: names[i] || id.split("@")[0],
+    admin: i === 0 || admins.includes(id),
   }));
+}
 async function rawBody(req) {
   const parts = [];
   let n = 0;
@@ -195,7 +216,8 @@ export function app(env, request = fetch) {
       }
       if (!p.startsWith("/api/")) fail(404, "Unknown route.");
       if (!id) fail(401, "Please sign in.");
-      const admin = id === team[0].id;
+      const me = team.find((t) => t.id === id);
+      const admin = me.admin;
       if (post) {
         if (
           req.headers.origin !== env.PUBLIC_URL ||
@@ -230,7 +252,8 @@ export function app(env, request = fetch) {
       return send(200, {
         team,
         admin,
-        me: team.find((t) => t.id === id),
+        me,
+        sheetOwner: id === team[0].id,
         leads: db.all(),
         meta,
         lastEvent: db.get("lastEvent"),

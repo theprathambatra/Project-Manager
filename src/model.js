@@ -1,3 +1,11 @@
+export const crew = [
+  { area: "Branding", title: "Brand Cupid" },
+  { area: "Sales", title: "Deal Whisperer" },
+  { area: "Content", title: "Scroll Stopper" },
+  { area: "Development", title: "Bug Exorcist" },
+  { area: "Websites", title: "Lord of the Links" },
+];
+
 // IDs match persisted lead records. Keep conversational labels out of storage.
 export const pipeline = [
   {

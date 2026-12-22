@@ -29,6 +29,7 @@ import {
   Check,
   UserRound,
   Users,
+  Crown,
   LogOut,
   CircleHelp,
   ArrowDownUp,
@@ -555,8 +556,8 @@ function App() {
         <div className="sub">
           Team members
           <button
-            aria-label="Manage team"
-            title="Manage team"
+            aria-label="View team profiles"
+            title="View team profiles"
             onClick={() => M({ kind: "team" })}
           >
             <Users size={16} />
@@ -569,8 +570,20 @@ function App() {
             onClick={() => go(0, owner === t.id ? {} : { owner: t.id })}
           >
             <Avatar index={i} />
-            {t.name}
-            {me.id === t.id && <small>You</small>}
+            <span className="profile-copy">
+              <strong>
+                {t.name}
+                {t.admin && (
+                  <Crown
+                    className="crown"
+                    size={14}
+                    aria-label="Admin"
+                    role="img"
+                  />
+                )}
+              </strong>
+              {t.title && <small>{t.title}</small>}
+            </span>
           </button>
         ))}
       </nav>
@@ -589,9 +602,7 @@ function App() {
           <Avatar index={team.findIndex((t) => t.id === me.id)} />
           <span>
             {me.name}
-            <small>
-              {data.demo || data.admin ? "Workspace admin" : "Team member"}
-            </small>
+            <small>{data.admin ? "Workspace admin" : "Team member"}</small>
           </span>
           <Settings size={17} />
         </button>
@@ -980,15 +991,29 @@ function App() {
             )}
             {pop.kind === "team" && (
               <>
-                {team.map((t) => (
-                  <p className="member" key={t.id}>
-                    <Person team={team} id={t.id} />
-                  </p>
-                ))}
+                <div className="roster">
+                  {team.map((t, index) => (
+                    <div className="teammate" key={t.id}>
+                      <Avatar index={index} />
+                      <div className="profile-copy">
+                        <strong>{t.name}</strong>
+                        {t.title && (
+                          <small>
+                            {t.title} · {t.area}
+                          </small>
+                        )}
+                      </div>
+                      <span className={t.admin ? "access admin" : "access"}>
+                        {t.admin && <Crown size={14} aria-hidden="true" />}
+                        {t.admin ? "Admin" : "Member"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
                 <p>
                   {data.demo
-                    ? "These sample teammates help you try assigning leads."
-                    : "Team access is controlled by the server’s TEAM_EMAILS list."}
+                    ? "These profiles are for the demo. Signing in and team access require the live workspace."
+                    : "Choose a name in the sidebar to see that teammate’s leads."}
                 </p>
                 {!data.demo && (
                   <button className="outline" onClick={() => run("logout", {})}>
@@ -1353,25 +1378,31 @@ function Links({ data: d, run, busy, info }) {
                     View drafts
                   </a>
                 )}
-                <a
-                  className="primary"
-                  href={"/auth/" + (i === 1 ? "gmail" : "sheets")}
-                >
-                  {(i === 1 ? d.gmail : d.sheets) ? "Reconnect" : "Connect"}
-                </a>
-                {(i === 1 ? d.gmail : d.sheets) && (
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      run(
-                        "disconnect",
-                        { service: i === 1 ? "gmail" : "sheets" },
-                        "Connection removed",
-                      )
-                    }
-                  >
-                    Disconnect
-                  </button>
+                {i === 2 && !d.sheetOwner ? (
+                  <p>Connection managed by the workspace owner</p>
+                ) : (
+                  <>
+                    <a
+                      className="primary"
+                      href={"/auth/" + (i === 1 ? "gmail" : "sheets")}
+                    >
+                      {(i === 1 ? d.gmail : d.sheets) ? "Reconnect" : "Connect"}
+                    </a>
+                    {(i === 1 ? d.gmail : d.sheets) && (
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          run(
+                            "disconnect",
+                            { service: i === 1 ? "gmail" : "sheets" },
+                            "Connection removed",
+                          )
+                        }
+                      >
+                        Disconnect
+                      </button>
+                    )}
+                  </>
                 )}
               </>
             )}
